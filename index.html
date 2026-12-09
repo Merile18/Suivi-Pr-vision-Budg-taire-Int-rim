@@ -58,6 +58,146 @@
       margin: 0 auto;
     }
 
+    /* Écran de verrouillage PIN */
+    #pin-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #0f172a;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      padding: 20px;
+      touch-action: manipulation;
+    }
+    .pin-box-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: var(--radius-lg);
+      padding: 26px 20px;
+      width: 100%;
+      max-width: 320px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+    .pin-icon-header {
+      font-size: 2.2rem;
+      margin-bottom: 8px;
+    }
+    .pin-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .pin-subtitle {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-bottom: 20px;
+      min-height: 20px;
+    }
+    .pin-dots-container {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid #64748b;
+      background: transparent;
+      transition: all 0.15s ease;
+    }
+    .pin-dot.filled {
+      background: #3b82f6;
+      border-color: #3b82f6;
+      box-shadow: 0 0 10px rgba(59, 130, 246, 0.6);
+      transform: scale(1.15);
+    }
+    .pin-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 240px;
+      margin: 0 auto;
+    }
+    .btn-keypad {
+      background: #334155;
+      color: #ffffff;
+      border: none;
+      border-radius: 50%;
+      width: 62px;
+      height: 62px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      transition: background 0.1s, transform 0.1s;
+    }
+    .btn-keypad:active {
+      background: #475569;
+      transform: scale(0.94);
+    }
+    .btn-keypad-action {
+      background: transparent;
+      font-size: 1.1rem;
+      color: #cbd5e1;
+    }
+    .btn-keypad-action:active {
+      background: #1e293b;
+    }
+    .pin-error-msg {
+      color: #f87171;
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-top: 14px;
+      min-height: 18px;
+    }
+    .btn-reset-pin {
+      background: none;
+      border: none;
+      color: #64748b;
+      font-size: 0.72rem;
+      margin-top: 14px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    /* Barre supérieure de sécurité */
+    .top-security-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .btn-lock-session {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 20px;
+      padding: 5px 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn-lock-session:active {
+      background: #f1f5f9;
+    }
+
     /* En-tête principal */
     .header-center {
       text-align: center;
@@ -295,7 +435,7 @@
       .cal-layout-grid { grid-template-columns: 1fr 210px; gap: 20px; }
     }
 
-    /* 7 COLONNES STRICTEMENT ÉGALES SUR PC ET MOBILE */
+    /* 7 COLONNES STRICTEMENT ÉGALES */
     .cal-days-table {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -721,7 +861,46 @@
 </head>
 <body>
 
+<!-- Écran de Verrouillage PIN -->
+<div id="pin-overlay">
+  <div class="pin-box-card">
+    <div class="pin-icon-header">🔒</div>
+    <div class="pin-title" id="pin-modal-title">Espace Protégé</div>
+    <div class="pin-subtitle" id="pin-modal-subtitle">Entrez votre code PIN à 4 chiffres</div>
+
+    <div class="pin-dots-container">
+      <div class="pin-dot" id="dot-0"></div>
+      <div class="pin-dot" id="dot-1"></div>
+      <div class="pin-dot" id="dot-2"></div>
+      <div class="pin-dot" id="dot-3"></div>
+    </div>
+
+    <div class="pin-keypad">
+      <button class="btn-keypad" onclick="pressPinDigit('1')">1</button>
+      <button class="btn-keypad" onclick="pressPinDigit('2')">2</button>
+      <button class="btn-keypad" onclick="pressPinDigit('3')">3</button>
+      <button class="btn-keypad" onclick="pressPinDigit('4')">4</button>
+      <button class="btn-keypad" onclick="pressPinDigit('5')">5</button>
+      <button class="btn-keypad" onclick="pressPinDigit('6')">6</button>
+      <button class="btn-keypad" onclick="pressPinDigit('7')">7</button>
+      <button class="btn-keypad" onclick="pressPinDigit('8')">8</button>
+      <button class="btn-keypad" onclick="pressPinDigit('9')">9</button>
+      <button class="btn-keypad btn-keypad-action" onclick="clearPinInput()">C</button>
+      <button class="btn-keypad" onclick="pressPinDigit('0')">0</button>
+      <button class="btn-keypad btn-keypad-action" onclick="deletePinDigit()">⌫</button>
+    </div>
+
+    <div class="pin-error-msg" id="pin-error-text"></div>
+    <button class="btn-reset-pin" onclick="resetPinSecurity()">Code oublié ? Réinitialiser</button>
+  </div>
+</div>
+
 <div class="container">
+  <!-- Barre sécurité supérieure -->
+  <div class="top-security-bar">
+    <button class="btn-lock-session" onclick="lockPageNow()">🔒 Verrouiller la page</button>
+  </div>
+
   <!-- En-tête -->
   <div class="header-center">
     <h1>Suivi & Prévision Budgétaire Intérim</h1>
@@ -967,6 +1146,145 @@
 </div>
 
 <script>
+  /* ========================================================
+     GESTION DU CODE PIN & VERROUILLAGE
+     ======================================================== */
+  let enteredPin = "";
+  let tempSetupPin = "";
+
+  function initSecurityCheck() {
+    const savedPin = localStorage.getItem("interim_app_pin");
+    const overlay = document.getElementById("pin-overlay");
+    const titleEl = document.getElementById("pin-modal-title");
+    const subEl = document.getElementById("pin-modal-subtitle");
+
+    if (!savedPin) {
+      // Premier lancement : Création du code
+      titleEl.textContent = "Créer votre Code PIN";
+      subEl.textContent = "Choisissez un code à 4 chiffres";
+      overlay.style.display = "flex";
+    } else {
+      // Déjà configuré : Saisie normale
+      titleEl.textContent = "Espace Protégé";
+      subEl.textContent = "Entrez votre code PIN à 4 chiffres";
+      overlay.style.display = "flex";
+    }
+    updatePinDots();
+  }
+
+  function pressPinDigit(digit) {
+    if (enteredPin.length < 4) {
+      enteredPin += digit;
+      updatePinDots();
+
+      if (enteredPin.length === 4) {
+        setTimeout(handlePinSubmission, 150);
+      }
+    }
+  }
+
+  function deletePinDigit() {
+    if (enteredPin.length > 0) {
+      enteredPin = enteredPin.slice(0, -1);
+      updatePinDots();
+      document.getElementById("pin-error-text").textContent = "";
+    }
+  }
+
+  function clearPinInput() {
+    enteredPin = "";
+    updatePinDots();
+    document.getElementById("pin-error-text").textContent = "";
+  }
+
+  function updatePinDots() {
+    for (let i = 0; i < 4; i++) {
+      const dot = document.getElementById(`dot-${i}`);
+      if (i < enteredPin.length) {
+        dot.classList.add("filled");
+      } else {
+        dot.classList.remove("filled");
+      }
+    }
+  }
+
+  function handlePinSubmission() {
+    const savedPin = localStorage.getItem("interim_app_pin");
+    const errEl = document.getElementById("pin-error-text");
+
+    if (!savedPin) {
+      // Phase de création du code
+      if (!tempSetupPin) {
+        tempSetupPin = enteredPin;
+        enteredPin = "";
+        updatePinDots();
+        document.getElementById("pin-modal-title").textContent = "Confirmez le code";
+        document.getElementById("pin-modal-subtitle").textContent = "Retapez les 4 chiffres";
+      } else {
+        if (enteredPin === tempSetupPin) {
+          localStorage.setItem("interim_app_pin", enteredPin);
+          document.getElementById("pin-overlay").style.display = "none";
+          enteredPin = "";
+          tempSetupPin = "";
+        } else {
+          errEl.textContent = "Les codes ne correspondent pas. Recommencez.";
+          tempSetupPin = "";
+          enteredPin = "";
+          updatePinDots();
+          document.getElementById("pin-modal-title").textContent = "Créer votre Code PIN";
+          document.getElementById("pin-modal-subtitle").textContent = "Choisissez un code à 4 chiffres";
+        }
+      }
+    } else {
+      // Vérification du code existant
+      if (enteredPin === savedPin) {
+        document.getElementById("pin-overlay").style.display = "none";
+        enteredPin = "";
+        updatePinDots();
+        errEl.textContent = "";
+      } else {
+        errEl.textContent = "Code PIN incorrect. Réessayez.";
+        enteredPin = "";
+        updatePinDots();
+      }
+    }
+  }
+
+  function lockPageNow() {
+    enteredPin = "";
+    updatePinDots();
+    document.getElementById("pin-error-text").textContent = "";
+    document.getElementById("pin-modal-title").textContent = "Espace Protégé";
+    document.getElementById("pin-modal-subtitle").textContent = "Entrez votre code PIN à 4 chiffres";
+    document.getElementById("pin-overlay").style.display = "flex";
+  }
+
+  function resetPinSecurity() {
+    if (confirm("Voulez-vous réinitialiser votre code PIN ? (Vos données de salaire et dépenses seront conservées)")) {
+      localStorage.removeItem("interim_app_pin");
+      enteredPin = "";
+      tempSetupPin = "";
+      initSecurityCheck();
+    }
+  }
+
+  // Écoute clavier physique sur PC
+  window.addEventListener("keydown", (e) => {
+    const overlay = document.getElementById("pin-overlay");
+    if (overlay && overlay.style.display !== "none") {
+      if (e.key >= "0" && e.key <= "9") {
+        pressPinDigit(e.key);
+      } else if (e.key === "Backspace") {
+        deletePinDigit();
+      } else if (e.key === "Escape") {
+        clearPinInput();
+      }
+    }
+  });
+
+  /* ========================================================
+     MÉTIER SIMULATEUR BUDGET INTÉRIM
+     ======================================================== */
   const monthNames = [
     "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
     "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"
@@ -985,7 +1303,6 @@
     };
   }
 
-  // Liste de base sans abonnement train, Boxe à 33.81 €
   const defaultFixedExpenses = [
     { name: "Loyer", val: 800.00, debited: false },
     { name: "Pass Navigo", val: 90.80, debited: false },
@@ -1018,7 +1335,6 @@
   function loadFixedExpenses() {
     const raw = localStorage.getItem(getMonthKey('fixes'));
     let list = raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(defaultFixedExpenses));
-    // Filtre pour s'assurer qu'aucun ancien abonnement train ne persiste
     list = list.filter(item => !item.name.toLowerCase().includes('train'));
     return list;
   }
@@ -1394,6 +1710,7 @@
   }
 
   window.addEventListener('DOMContentLoaded', () => {
+    initSecurityCheck();
     updateMonthDisplay();
     initCalendarDataIfNeeded();
     renderAll();
