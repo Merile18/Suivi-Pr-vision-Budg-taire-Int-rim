@@ -68,7 +68,7 @@
       margin-top: 4px;
     }
 
-    /* Carte Bleue Hero (fidèle à la capture Netlify) */
+    /* Carte Bleue Hero */
     .hero-banner {
       background: #1e5adb;
       border-radius: var(--radius-lg);
@@ -139,7 +139,7 @@
       font-weight: 700;
     }
 
-    /* Cartes blanches génériques */
+    /* Cartes blanches */
     .card {
       background: var(--card-bg);
       border-radius: var(--radius-md);
@@ -293,7 +293,7 @@
       color: #5b21b6;
     }
 
-    /* Colonne compteurs latéraux */
+    /* Compteurs latéraux */
     .cal-side-stats {
       display: flex;
       flex-direction: column;
@@ -351,11 +351,12 @@
     .dot-ferie { background: #f5f3ff; border-color: #ddd6fe; }
     .dot-we { background: var(--blue-weekend); border-color: #cbd5e1; }
 
-    /* Grille en bas : Jours / Contrat / Dépenses fixes */
+    /* Grille 2 Colonnes */
     .main-grid-2col {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 24px;
+      align-items: start;
     }
     @media (max-width: 900px) {
       .main-grid-2col { grid-template-columns: 1fr; }
@@ -409,7 +410,7 @@
       box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
     }
 
-    /* Tableau Dépenses fixes avec Cases à Cocher */
+    /* Dépenses fixes */
     .expense-list-row {
       display: flex;
       align-items: center;
@@ -527,10 +528,22 @@
       padding: 12px 16px;
       margin-top: 14px;
       display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .total-row-badge {
+      display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.95rem;
-      font-weight: 700;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .total-row-highlight {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 2px;
+      font-size: 0.98rem;
+      font-weight: 800;
     }
   </style>
 </head>
@@ -543,7 +556,7 @@
     <p>Calculez automatiquement votre salaire net, impôts et reste à vivre mensuel</p>
   </div>
 
-  <!-- Bandeau Bleu Supérieur (Copie fidèle de votre capture d'écran) -->
+  <!-- Bandeau Bleu Supérieur -->
   <div class="hero-banner">
     <div class="hero-top-title">
       Jours de <strong id="hero-month-worked">Novembre 2026</strong> • salaire perçu en <strong id="hero-month-paid">Décembre 2026</strong>
@@ -561,7 +574,7 @@
       <div class="hero-box">
         <div class="hero-box-label">Net final – charges fixes</div>
         <div class="hero-box-val val-green" id="res-net-apres-fixes">1 037,83 €</div>
-        <div class="hero-box-sub" id="res-sub-charges">Charges fixes : 1 017,71 €</div>
+        <div class="hero-box-sub" id="res-sub-charges">Charges fixes : 1 018,52 €</div>
       </div>
     </div>
 
@@ -611,7 +624,7 @@
         </div>
       </div>
 
-      <!-- Colonne des compteurs latéraux -->
+      <!-- Compteurs latéraux -->
       <div class="cal-side-stats">
         <div class="stat-pill-box">
           <div class="stat-pill-lbl">Jours ouvrés</div>
@@ -633,10 +646,12 @@
     </div>
   </div>
 
-  <!-- Grille 2 Colonnes : Jours du Mois + Dépenses Fixes -->
+  <!-- Grille 2 Colonnes : Gauche (Jours, Contrat, Extras) | Droite (Dépenses fixes) -->
   <div class="main-grid-2col">
-    <!-- Colonne Gauche : Jours du Mois et Paramètres Contrat -->
+    
+    <!-- Colonne Gauche -->
     <div>
+      <!-- 1. Jours du Mois -->
       <div class="card">
         <div class="card-title">🗓️ Jours du Mois</div>
         <div class="form-row-2">
@@ -661,6 +676,7 @@
         </div>
       </div>
 
+      <!-- 2. Paramètres Contrat -->
       <div class="card">
         <div class="card-title">💼 Paramètres Contrat</div>
         <div class="form-row-2">
@@ -684,9 +700,55 @@
           </div>
         </div>
       </div>
+
+      <!-- 3. Dépenses non fixes à venir (repositionné sous Paramètres Contrat) -->
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div>
+            <div class="card-title" style="margin-bottom:2px;">
+              <span>🛍️ Dépenses non fixes à venir</span>
+            </div>
+            <div style="font-size:0.8rem; color:var(--text-muted);">
+              Achats et extras venant en déduction de votre disponible.
+            </div>
+          </div>
+          <button class="btn-secondary" onclick="clearAllExtras()">Tout vider</button>
+        </div>
+
+        <div style="display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+          <input type="text" id="extra-desc" class="form-input" placeholder="Libellé (ex: Train Tanguy, Restau)" style="flex:1; min-width:180px; font-size:0.85rem;">
+          <input type="number" id="extra-amount" class="form-input" placeholder="Montant (€)" step="0.01" style="width:110px; font-size:0.85rem;">
+          <button class="btn-add" onclick="addExtraExpense()">+ Ajouter</button>
+        </div>
+
+        <table class="extras-table">
+          <thead>
+            <tr>
+              <th>Dépense</th>
+              <th style="width: 100px; text-align: right;">Montant</th>
+              <th style="width: 40px; text-align: right;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="extras-table-body">
+            <!-- Rempli par JavaScript -->
+          </tbody>
+        </table>
+
+        <!-- Récapitulatif avec solde déduit -->
+        <div class="total-badge-box">
+          <div class="total-row-badge">
+            <span style="color: var(--text-muted);">Total dépenses à venir :</span>
+            <span style="color: #b91c1c; font-weight: 700;" id="total-extras-display">- 0,00 €</span>
+          </div>
+          <div class="total-row-badge total-row-highlight">
+            <span style="color: #1e3a8a;">Reste net après dépenses à venir :</span>
+            <span style="color: #059669;" id="net-after-extras-display">1 037,83 €</span>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <!-- Colonne Droite : Dépenses & Revenus Annexes (Avec cases à cocher) -->
+    <!-- Colonne Droite : Dépenses Fixes & Revenus Annexes -->
     <div>
       <div class="card">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
@@ -723,51 +785,11 @@
 
         <!-- Récapitulatif débité / à débiter -->
         <div class="fixed-summary-bar">
-          <div>Total charges : <strong id="sum-total-fixes">1 017,71 €</strong></div>
+          <div>Total charges : <strong id="sum-total-fixes">1 018,52 €</strong></div>
           <div class="summary-debited">Débité : <strong id="sum-debited-fixes">0,00 €</strong></div>
-          <div class="summary-remaining">Reste à débiter : <strong id="sum-remaining-fixes">1 017,71 €</strong></div>
+          <div class="summary-remaining">Reste à débiter : <strong id="sum-remaining-fixes">1 018,52 €</strong></div>
         </div>
       </div>
-    </div>
-  </div>
-
-  <!-- Nouveau Carré demandé : Dépenses non fixes à venir (dépenses exceptionnelles déduites) -->
-  <div class="card">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-      <div>
-        <div class="card-title" style="margin-bottom:2px;">
-          <span>🛍️ Dépenses non fixes à venir (extras & achats du mois)</span>
-        </div>
-        <div style="font-size:0.82rem; color:var(--text-muted);">
-          Ces dépenses exceptionnelles viennent directement en déduction de votre <strong>Net final – charges fixes</strong>.
-        </div>
-      </div>
-      <button class="btn-secondary" onclick="clearAllExtras()">Tout vider</button>
-    </div>
-
-    <!-- Formulaire d'ajout -->
-    <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
-      <input type="text" id="extra-desc" class="form-input" placeholder="Description de la dépense (ex: Billets train Tanguy, Restaurant, Cadeau)" style="flex:1; min-width:240px;">
-      <input type="number" id="extra-amount" class="form-input" placeholder="Montant (€)" step="0.01" style="width:130px;">
-      <button class="btn-add" onclick="addExtraExpense()">+ Ajouter à la liste</button>
-    </div>
-
-    <table class="extras-table">
-      <thead>
-        <tr>
-          <th>Dépense à venir</th>
-          <th style="width: 140px; text-align: right;">Montant</th>
-          <th style="width: 50px; text-align: right;">Action</th>
-        </tr>
-      </thead>
-      <tbody id="extras-table-body">
-        <!-- Rempli par JavaScript -->
-      </tbody>
-    </table>
-
-    <div class="total-badge-box">
-      <div>Total des dépenses à venir déduites :</div>
-      <div style="color: #b91c1c; font-size:1.15rem;" id="total-extras-display">- 0,00 €</div>
     </div>
   </div>
 </div>
@@ -793,14 +815,14 @@
     };
   }
 
-  // Charges par défaut (conformes aux captures)
+  // Charges par défaut avec Boxe = 33.81 €
   const defaultFixedExpenses = [
     { name: "Loyer", val: 800.00, debited: false },
     { name: "Pass Navigo", val: 90.80, debited: false },
     { name: "Forfait Téléphone", val: 16.99, debited: false },
     { name: "Assurance", val: 22.87, debited: false },
     { name: "Mutuelle", val: 14.46, debited: false },
-    { name: "Boxe", val: 33.00, debited: false },
+    { name: "Boxe", val: 33.81, debited: false },
     { name: "UGC Cinéma", val: 19.95, debited: false },
     { name: "Spotify", val: 12.14, debited: false },
     { name: "Compte Jeune", val: 3.70, debited: false },
@@ -809,9 +831,9 @@
   ];
 
   let currentYear = 2026;
-  let currentMonth = 10; // 10 = Novembre 2026 (pour calquer sur vos captures)
+  let currentMonth = 10; // 10 = Novembre 2026
 
-  // Fonctions de stockage local
+  // Stockage local
   function getMonthKey(suffix) {
     return `interim_${currentYear}_${currentMonth}_${suffix}`;
   }
@@ -889,10 +911,8 @@
         if (isWe) {
           days[d] = { state: 'weekend', holiday: holidayName };
         } else if (holidayName) {
-          // Les jours fériés en semaine sont non travaillés par défaut
           days[d] = { state: 'off', holiday: holidayName };
         } else {
-          // Exemple pour novembre 2026 : placer 2 jours posés pour retrouver 18 jours travaillés
           if (currentMonth === 10 && (d === 2 || d === 3)) {
             days[d] = { state: 'off', holiday: null };
           } else {
@@ -965,7 +985,6 @@
     }
   }
 
-  // Cycle d'état des jours : Travaillé (Vert) -> Posé (Rouge) -> Prévisionnel (Orange)
   function cycleDayState(day) {
     const days = loadMonthDays();
     const cur = days[day].state;
@@ -988,7 +1007,7 @@
     calculateAll();
   }
 
-  // Charges Fixes avec cases à cocher
+  // Dépenses Fixes
   function renderFixedExpenses() {
     const list = loadFixedExpenses();
     const container = document.getElementById('fixed-expenses-container');
@@ -1058,14 +1077,14 @@
     calculateAll();
   }
 
-  // Dépenses Non Fixes à venir (extras)
+  // Extras (Dépenses non fixes)
   function renderExtras() {
     const extras = loadExtras();
     const tbody = document.getElementById('extras-table-body');
     tbody.innerHTML = '';
 
     if (extras.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#94a3b8; padding:16px;">Aucune dépense exceptionnelle enregistrée ce mois-ci.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#94a3b8; padding:12px 4px; font-size:0.82rem;">Aucun achat exceptionnel ce mois-ci.</td></tr>`;
       return;
     }
 
@@ -1113,12 +1132,11 @@
     calculateAll();
   }
 
-  // Synchronisation si modification manuelle des champs
   function manualDayInputSync() {
     calculateAll();
   }
 
-  // Moteur de Calculs
+  // Calculs financiers
   function calculateAll() {
     const days = loadMonthDays();
     let ouvrableCount = 0;
@@ -1138,38 +1156,35 @@
       }
     }
 
-    // Mise à jour des compteurs latéraux
+    // Compteurs
     document.getElementById('stat-ouvres').textContent = ouvrableCount;
     document.getElementById('stat-travailles').textContent = workedCount;
     document.getElementById('stat-poses').textContent = offCount;
     document.getElementById('stat-previs').textContent = previCount;
 
-    // Mise à jour des inputs Jours du Mois
     document.getElementById('inp-jours-ouvres').value = ouvrableCount;
     document.getElementById('inp-jours-poses').value = offCount;
     document.getElementById('inp-jours-previs').value = previCount;
 
-    // Paramètres financiers
+    // Paramètres
     const tauxJour = parseFloat(document.getElementById('cfg-taux-jour').value) || 0;
     const tauxCharges = (parseFloat(document.getElementById('cfg-taux-charges').value) || 0) / 100;
     const tauxImpot = (parseFloat(document.getElementById('cfg-taux-impot').value) || 0) / 100;
     const prixCantine = parseFloat(document.getElementById('cfg-prix-cantine').value) || 0;
 
-    // Nombre de cantines entré librement
     const nbCantines = parseFloat(document.getElementById('inp-cantine-count').value) || 0;
     const costCantine = nbCantines * prixCantine;
 
-    // Jours payés = Jours travaillés (les jours prévis en orange sont bien déduits)
     const joursPayes = workedCount;
 
-    // Calculs de rémunération
+    // Rémunération
     const brut = joursPayes * tauxJour;
     const cotisations = brut * tauxCharges;
     const netAvantImpot = brut - cotisations;
     const impotSource = netAvantImpot * tauxImpot;
     const netEnPoche = netAvantImpot - impotSource - costCantine;
 
-    // Dépenses fixes et débitées
+    // Charges fixes
     const fixedList = loadFixedExpenses();
     let totalFixes = 0;
     let debitedFixes = 0;
@@ -1179,7 +1194,7 @@
     });
     const remainingFixes = totalFixes - debitedFixes;
 
-    // Aides et Extras entrants
+    // Revenus annexes
     const caf = parseFloat(document.getElementById('inp-aide-caf').value) || 0;
     const plusRevenus = parseFloat(document.getElementById('inp-revenus-plus').value) || 0;
 
@@ -1188,14 +1203,14 @@
     let totalExtras = 0;
     extrasList.forEach(e => totalExtras += e.amount);
 
-    // Calculs finaux
+    // Soldes finaux
     const netMoinsFixes = netEnPoche - totalFixes;
+    const netApresExtras = netMoinsFixes - totalExtras;
     const resteAVivreFinal = (netEnPoche + caf + plusRevenus) - totalFixes - totalExtras;
 
-    // Formatage d'affichage
     const formatEUR = (num) => num.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 
-    // Mise à jour du Hero Banner
+    // Hero Banner
     document.getElementById('res-nb-jours').textContent = `${joursPayes} j`;
     document.getElementById('res-net-poche').textContent = formatEUR(netEnPoche);
     document.getElementById('res-net-apres-fixes').textContent = formatEUR(netMoinsFixes);
@@ -1205,13 +1220,14 @@
     document.getElementById('res-net-avant-impot').textContent = formatEUR(netAvantImpot);
     document.getElementById('res-reste-a-vivre').textContent = formatEUR(resteAVivreFinal);
 
-    // Récapitulatif charges fixes
+    // Suivi charges fixes
     document.getElementById('sum-total-fixes').textContent = formatEUR(totalFixes);
     document.getElementById('sum-debited-fixes').textContent = formatEUR(debitedFixes);
     document.getElementById('sum-remaining-fixes').textContent = formatEUR(remainingFixes);
 
-    // Dépenses à venir
+    // Encart extras repositionné
     document.getElementById('total-extras-display').textContent = `- ${formatEUR(totalExtras)}`;
+    document.getElementById('net-after-extras-display').textContent = formatEUR(netApresExtras);
   }
 
   function renderAll() {
@@ -1221,7 +1237,6 @@
     calculateAll();
   }
 
-  // Démarrage automatique
   window.addEventListener('DOMContentLoaded', () => {
     updateMonthDisplay();
     initCalendarDataIfNeeded();
