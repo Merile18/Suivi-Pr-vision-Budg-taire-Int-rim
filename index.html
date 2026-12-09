@@ -3,456 +3,961 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Simulateur & Suivi Budgétaire Intérim</title>
+  <title>Suivi & Prévision Budgétaire Intérim</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --primary: #1e3a8a;
-      --primary-light: #2563eb;
-      --bg: #f1f5f9;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --hero-bg: #1d58d8;
+      --hero-card-bg: rgba(255, 255, 255, 0.12);
+      --bg: #f4f6fb;
       --card-bg: #ffffff;
-      --text: #0f172a;
+      --text-main: #0f172a;
       --text-muted: #64748b;
-      --danger: #dc2626;
-      --danger-bg: #fee2e2;
-      --warning: #d97706;
-      --warning-bg: #fef3c7;
-      --success: #16a34a;
-      --success-bg: #dcfce7;
-      --border: #cbd5e1;
-      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+      --border: #e2e8f0;
+
+      --green-bg: #e6f9f0;
+      --green-border: #a3e9c7;
+      --green-text: #05603a;
+
+      --red-bg: #fdf2f2;
+      --red-border: #f8b4b4;
+      --red-text: #9b1c1c;
+
+      --orange-bg: #fff8eb;
+      --orange-border: #fcd39d;
+      --orange-text: #9a4b02;
+
+      --blue-weekend: #f1f5f9;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg);
-      color: var(--text);
-      padding: 16px;
+      color: var(--text-main);
+      padding: 30px 16px 60px;
+      line-height: 1.45;
     }
 
-    .container { max-width: 1200px; margin: 0 auto; }
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
 
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
+    /* En-tête principal */
+    .header-center {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .header-center h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      color: #1e3a8a;
+      letter-spacing: -0.02em;
+    }
+    .header-center p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      margin-top: 4px;
+    }
+
+    /* Carte Bleue Hero (fidèle à la capture Netlify) */
+    .hero-banner {
+      background: #1e5adb;
+      border-radius: var(--radius-lg);
+      padding: 26px 32px 20px;
+      color: #ffffff;
+      box-shadow: 0 10px 25px -5px rgba(29, 78, 216, 0.35);
+      margin-bottom: 24px;
+    }
+    .hero-top-title {
+      font-size: 0.95rem;
+      font-weight: 500;
+      opacity: 0.92;
+      margin-bottom: 18px;
+    }
+    .hero-top-title strong {
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.35fr 1.35fr;
+      gap: 16px;
       margin-bottom: 20px;
     }
-    header h1 { font-size: 1.6rem; color: var(--primary); }
+    @media (max-width: 860px) {
+      .hero-grid { grid-template-columns: 1fr; }
+    }
 
-    .month-picker-container {
+    .hero-box {
+      background: var(--hero-card-bg);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      backdrop-filter: blur(6px);
+    }
+    .hero-box-label {
+      font-size: 0.85rem;
+      font-weight: 500;
+      opacity: 0.88;
+      margin-bottom: 4px;
+    }
+    .hero-box-val {
+      font-size: 2.1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .val-green {
+      color: #4ade80;
+    }
+    .hero-box-sub {
+      font-size: 0.8rem;
+      opacity: 0.82;
+      margin-top: 2px;
+    }
+
+    .hero-footer-bar {
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      padding-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      gap: 28px;
+      font-size: 0.88rem;
+      opacity: 0.95;
+    }
+    .hero-footer-bar strong {
+      font-weight: 700;
+    }
+
+    /* Cartes blanches génériques */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      padding: 22px 24px;
+      margin-bottom: 24px;
+    }
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #1e3a8a;
       display: flex;
       align-items: center;
       gap: 8px;
-      background: white;
-      padding: 6px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-    }
-    .month-picker-container select {
-      font-size: 1rem;
-      font-weight: 600;
-      border: none;
-      background: transparent;
-      color: var(--primary);
-      cursor: pointer;
-      outline: none;
+      margin-bottom: 16px;
     }
 
-    .summary-card {
-      background: linear-gradient(135deg, #1e3a8a, #2563eb);
-      color: white;
-      border-radius: 12px;
-      padding: 20px 24px;
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
-    }
-    .summary-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-      padding-bottom: 12px;
-    }
-    .highlight-val { font-size: 2rem; font-weight: 800; color: #6ee7b7; }
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-      gap: 12px;
-      margin-top: 16px;
-    }
-    .summary-item {
-      background: rgba(255, 255, 255, 0.12);
-      padding: 10px 14px;
-      border-radius: 8px;
-      backdrop-filter: blur(4px);
-    }
-    .summary-item .title { font-size: 0.8rem; opacity: 0.9; }
-    .summary-item .val { font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
-
-    .main-grid {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 20px;
-    }
-    @media (max-width: 960px) {
-      .main-grid { grid-template-columns: 1fr; }
-    }
-
-    .card {
-      background: var(--card-bg);
-      border-radius: 12px;
-      padding: 20px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
-    }
-    .card h2 {
-      font-size: 1.15rem;
-      margin-bottom: 14px;
-      color: var(--primary);
+    /* Calendrier Section */
+    .cal-header-flex {
       display: flex;
       justify-content: space-between;
       align-items: center;
-    }
-
-    /* Calendrier interactif */
-    .legend {
-      display: flex;
-      gap: 10px;
       flex-wrap: wrap;
-      font-size: 0.78rem;
-      margin-bottom: 14px;
+      gap: 12px;
+      margin-bottom: 16px;
     }
-    .legend-item { display: flex; align-items: center; gap: 5px; }
-    .dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
-    .dot-worked { background-color: var(--success-bg); border: 1px solid var(--success); }
-    .dot-off { background-color: var(--danger-bg); border: 1px solid var(--danger); }
-    .dot-previ { background-color: var(--warning-bg); border: 1px solid var(--warning); }
+    .cal-subtext {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+    .cal-nav-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-nav {
+      background: #f1f5f9;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+    .btn-nav:hover { background: #e2e8f0; }
 
-    .calendar-grid {
+    .current-month-badge {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--text-main);
+      min-width: 160px;
+      text-align: center;
+    }
+    .tag-m1 {
+      background: #f1f5f9;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    /* Grille calendrier + stats latérales */
+    .cal-layout-grid {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 18px;
+    }
+    @media (max-width: 900px) {
+      .cal-layout-grid { grid-template-columns: 1fr; }
+    }
+
+    .cal-days-table {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       gap: 6px;
     }
-    .cal-header {
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-align: center;
+    .cal-col-lbl {
+      font-size: 0.74rem;
+      font-weight: 800;
       color: var(--text-muted);
-      padding-bottom: 4px;
+      text-align: center;
+      padding: 4px 0 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
-    .cal-day {
-      min-height: 60px;
+
+    .day-cell {
+      min-height: 64px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 4px;
-      font-size: 0.8rem;
-      cursor: pointer;
+      padding: 6px 8px;
+      background: #ffffff;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: all 0.15s ease;
-      background: white;
+      cursor: pointer;
       user-select: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .cal-day:hover { transform: translateY(-1px); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-    .cal-day.weekend { background: #f8fafc; color: var(--text-muted); opacity: 0.7; }
-    .cal-day.worked { background: var(--success-bg); border-color: #86efac; }
-    .cal-day.off { background: var(--danger-bg); border-color: #fca5a5; font-weight: 600; }
-    .cal-day.previ { background: var(--warning-bg); border-color: #fde047; font-weight: 600; }
+    .day-cell:hover:not(.is-weekend) {
+      box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+      border-color: #94a3b8;
+    }
+    .day-cell-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .cell-num {
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+    .cell-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      line-height: 1.1;
+    }
+    .cell-status-text {
+      font-size: 0.68rem;
+      font-weight: 600;
+    }
 
-    .cal-day .cantine-check {
-      font-size: 0.72rem;
+    .day-cell.status-worked {
+      background: var(--green-bg);
+      border-color: var(--green-border);
+      color: var(--green-text);
+    }
+    .day-cell.status-off {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+      color: var(--red-text);
+    }
+    .day-cell.status-previ {
+      background: var(--orange-bg);
+      border-color: var(--orange-border);
+      color: var(--orange-text);
+    }
+    .day-cell.is-weekend {
+      background: var(--blue-weekend);
+      border-color: #e2e8f0;
+      color: #94a3b8;
+      cursor: default;
+    }
+    .day-cell.is-holiday {
+      background: #f5f3ff;
+      border-color: #ddd6fe;
+      color: #5b21b6;
+    }
+
+    /* Colonne compteurs latéraux */
+    .cal-side-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .stat-pill-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .stat-pill-box.highlight {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+    .stat-pill-lbl {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .stat-pill-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    /* Légende calendrier */
+    .cal-legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      font-size: 0.78rem;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .legend-item {
       display: flex;
       align-items: center;
-      gap: 2px;
-      margin-top: 2px;
-      cursor: pointer;
+      gap: 6px;
+      font-weight: 600;
+    }
+    .legend-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid;
+    }
+    .dot-worked { background: var(--green-bg); border-color: var(--green-border); }
+    .dot-off { background: var(--red-bg); border-color: var(--red-border); }
+    .dot-previ { background: var(--orange-bg); border-color: var(--orange-border); }
+    .dot-ferie { background: #f5f3ff; border-color: #ddd6fe; }
+    .dot-we { background: var(--blue-weekend); border-color: #cbd5e1; }
+
+    /* Grille en bas : Jours / Contrat / Dépenses fixes */
+    .main-grid-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 900px) {
+      .main-grid-2col { grid-template-columns: 1fr; }
     }
 
-    /* Formulaires */
-    .form-group { margin-bottom: 12px; }
-    .form-row { display: flex; gap: 10px; }
-    .form-row .form-group { flex: 1; }
-    label { display: block; font-size: 0.82rem; font-weight: 600; margin-bottom: 4px; }
-    input[type="number"], input[type="text"] {
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .field-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 5px;
+    }
+    .badge-mini-red {
+      background: #fee2e2;
+      color: #b91c1c;
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .badge-mini-orange {
+      background: #fef3c7;
+      color: #b45309;
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    .form-input {
       width: 100%;
-      padding: 7px 10px;
+      background: #f8fafc;
       border: 1px solid var(--border);
-      border-radius: 6px;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+    .form-input:focus {
+      background: #ffffff;
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    /* Tableau Dépenses fixes avec Cases à Cocher */
+    .expense-list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 4px;
+      border-bottom: 1px solid #f1f5f9;
       font-size: 0.9rem;
     }
-
-    /* Table Dépenses */
-    .table-container { max-height: 380px; overflow-y: auto; margin-top: 8px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    td, th { padding: 6px 4px; border-bottom: 1px solid var(--border); }
-    td:last-child { text-align: right; }
+    .expense-left-side {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .expense-left-side input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .expense-label-text.checked-debited {
+      text-decoration: line-through;
+      color: #94a3b8;
+    }
+    .expense-right-input {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .expense-right-input input {
+      width: 88px;
+      text-align: right;
+      padding: 5px 8px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-family: inherit;
+    }
     .btn-del {
       background: none;
       border: none;
-      color: var(--danger);
-      font-weight: bold;
+      color: #94a3b8;
       cursor: pointer;
+      font-size: 1rem;
       padding: 2px 6px;
       border-radius: 4px;
     }
-    .btn-del:hover { background: var(--danger-bg); }
+    .btn-del:hover { color: #ef4444; background: #fee2e2; }
 
-    .btn-action {
-      background: #eff6ff;
-      color: var(--primary-light);
-      border: 1px solid #bfdbfe;
-      padding: 6px 10px;
+    .fixed-summary-bar {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .summary-debited { color: #059669; }
+    .summary-remaining { color: #dc2626; }
+
+    /* Dépenses non fixes à venir (extras) */
+    .extras-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    .extras-table th {
+      text-align: left;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      padding: 6px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .extras-table td {
+      padding: 8px 4px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 0.88rem;
+    }
+    .extras-table td:last-child {
+      text-align: right;
+    }
+
+    .btn-add {
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-add:hover { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text-main);
+      border: 1px solid var(--border);
       border-radius: 6px;
-      font-size: 0.8rem;
+      padding: 4px 10px;
+      font-size: 0.75rem;
       font-weight: 600;
       cursor: pointer;
     }
-    .btn-action:hover { background: #dbeafe; }
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    .total-badge-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin-top: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body>
 
 <div class="container">
-  <header>
-    <div>
-      <h1>Suivi Budgétaire & Salarial Intérimaire</h1>
-      <p style="color: var(--text-muted); font-size: 0.88rem;">Cliquez sur un jour du calendrier pour changer son statut (Vert / Rouge / Orange)</p>
-    </div>
-    <div class="month-picker-container">
-      <label for="month-select" style="margin:0;">Mois :</label>
-      <select id="month-select" onchange="changeMonth()">
-        <option value="0">Janvier</option>
-        <option value="1">Février</option>
-        <option value="2" selected>Mars</option>
-        <option value="3">Avril</option>
-        <option value="4">Mai</option>
-        <option value="5">Juin</option>
-        <option value="6">Juillet</option>
-        <option value="7">Août</option>
-        <option value="8">Septembre</option>
-        <option value="9">Octobre</option>
-        <option value="10">Novembre</option>
-        <option value="11">Décembre</option>
-      </select>
-    </div>
-  </header>
+  <!-- En-tête -->
+  <div class="header-center">
+    <h1>Suivi & Prévision Budgétaire Intérim</h1>
+    <p>Calculez automatiquement votre salaire net, impôts et reste à vivre mensuel</p>
+  </div>
 
-  <!-- BANDEAU DE SYNTHÈSE -->
-  <div class="summary-card">
-    <div class="summary-header">
-      <span style="font-size: 1.1rem; opacity: 0.95;">Reste disponible pour le mois (après dépenses fixes) :</span>
-      <span class="highlight-val" id="res-reste">0,00 €</span>
+  <!-- Bandeau Bleu Supérieur (Copie fidèle de votre capture d'écran) -->
+  <div class="hero-banner">
+    <div class="hero-top-title">
+      Jours de <strong id="hero-month-worked">Novembre 2026</strong> • salaire perçu en <strong id="hero-month-paid">Décembre 2026</strong>
     </div>
-    <div class="summary-grid">
-      <div class="summary-item">
-        <div class="title">Jours facturés (payés)</div>
-        <div class="val" id="res-jours">0 j</div>
+
+    <div class="hero-grid">
+      <div class="hero-box">
+        <div class="hero-box-label">Jours travaillés</div>
+        <div class="hero-box-val" id="res-nb-jours">18 j</div>
       </div>
-      <div class="summary-item">
-        <div class="title">Salaire Brut estimé</div>
-        <div class="val" id="res-brut">0,00 €</div>
+      <div class="hero-box">
+        <div class="hero-box-label">Net final en poche <span style="font-size:0.75rem; opacity:0.85;">(après impôt et cantine)</span></div>
+        <div class="hero-box-val" id="res-net-poche">2 055,54 €</div>
       </div>
-      <div class="summary-item">
-        <div class="title">Net avant impôt</div>
-        <div class="val" id="res-net">0,00 €</div>
+      <div class="hero-box">
+        <div class="hero-box-label">Net final – charges fixes</div>
+        <div class="hero-box-val val-green" id="res-net-apres-fixes">1 037,83 €</div>
+        <div class="hero-box-sub" id="res-sub-charges">Charges fixes : 1 017,71 €</div>
       </div>
-      <div class="summary-item">
-        <div class="title">Impôt prélevé (source)</div>
-        <div class="val" id="res-impot">0,00 €</div>
+    </div>
+
+    <div class="hero-footer-bar">
+      <div>Brut estimé : <strong id="res-brut-est">2 931,12 €</strong></div>
+      <div>Net avant impôt : <strong id="res-net-avant-impot">2 256,96 €</strong></div>
+      <div>Reste à vivre (avec CAF et extras) : <strong id="res-reste-a-vivre" style="color: #6ee7b7;">1 037,83 €</strong></div>
+    </div>
+  </div>
+
+  <!-- Carte Calendrier -->
+  <div class="card">
+    <div class="cal-header-flex">
+      <div>
+        <div class="card-title" style="margin-bottom: 2px;">
+          <span>🗓️ Calendrier des jours travaillés</span>
+        </div>
+        <div class="cal-subtext" id="cal-subtext-label">
+          Jours de novembre 2026 → salaire perçu en décembre 2026 • mois M-1
+        </div>
       </div>
-      <div class="summary-item">
-        <div class="title">Net versé en banque</div>
-        <div class="val" id="res-final">0,00 €</div>
+
+      <div class="cal-nav-wrapper">
+        <button class="btn-nav" onclick="changeMonthStep(-1)">◀</button>
+        <span class="current-month-badge" id="current-month-display">Novembre 2026</span>
+        <button class="btn-nav" onclick="changeMonthStep(1)">▶</button>
+        <span class="tag-m1">M-1</span>
+        <button class="btn-secondary" style="margin-left:8px;" onclick="resetCurrentMonthCal()">Réinitialiser le mois</button>
+      </div>
+    </div>
+
+    <div class="cal-layout-grid">
+      <div>
+        <div class="cal-days-table" id="calendar-table">
+          <!-- Rempli par JavaScript -->
+        </div>
+
+        <div class="cal-legend-bar">
+          <div class="legend-item"><span class="legend-dot dot-worked"></span> Travaillé</div>
+          <div class="legend-item"><span class="legend-dot dot-off"></span> Non travaillé (posé)</div>
+          <div class="legend-item"><span class="legend-dot dot-previ"></span> Jour prévisionnel (déduit)</div>
+          <div class="legend-item"><span class="legend-dot dot-ferie"></span> Férié</div>
+          <div class="legend-item"><span class="legend-dot dot-we"></span> Week-end</div>
+        </div>
+        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 8px;">
+          Cliquez sur un jour ouvré pour basculer : <b>Vert (travaillé)</b> ➜ <b>Rouge (posé non payé)</b> ➜ <b>Orange (prévisionnel non payé)</b>.
+        </div>
+      </div>
+
+      <!-- Colonne des compteurs latéraux -->
+      <div class="cal-side-stats">
+        <div class="stat-pill-box">
+          <div class="stat-pill-lbl">Jours ouvrés</div>
+          <div class="stat-pill-val" id="stat-ouvres">21</div>
+        </div>
+        <div class="stat-pill-box highlight">
+          <div class="stat-pill-lbl">Jours travaillés</div>
+          <div class="stat-pill-val" style="color: var(--primary);" id="stat-travailles">18</div>
+        </div>
+        <div class="stat-pill-box">
+          <div class="stat-pill-lbl">Non travaillés (posés)</div>
+          <div class="stat-pill-val" style="color: #b91c1c;" id="stat-poses">3</div>
+        </div>
+        <div class="stat-pill-box">
+          <div class="stat-pill-lbl">Jours prévisionnels</div>
+          <div class="stat-pill-val" style="color: #b45309;" id="stat-previs">0</div>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="main-grid">
-    <!-- COLONNE GAUCHE : CALENDRIER ET PARAMÈTRES CONTRAT -->
+  <!-- Grille 2 Colonnes : Jours du Mois + Dépenses Fixes -->
+  <div class="main-grid-2col">
+    <!-- Colonne Gauche : Jours du Mois et Paramètres Contrat -->
     <div>
       <div class="card">
-        <h2>
-          <span>Calendrier de présences</span>
-          <span style="font-size: 0.85rem; font-weight: normal; color: var(--text-muted);" id="cal-count-summary"></span>
-        </h2>
-        
-        <div class="legend">
-          <div class="legend-item"><span class="dot dot-worked"></span> Travaillé</div>
-          <div class="legend-item"><span class="dot dot-off"></span> <b>Rouge :</b> Posé (non payé)</div>
-          <div class="legend-item"><span class="dot dot-previ"></span> <b>Orange :</b> Prévisionnel</div>
+        <div class="card-title">🗓️ Jours du Mois</div>
+        <div class="form-row-2">
+          <div class="field-group">
+            <label>Jours ouvrés dans le mois</label>
+            <input type="number" id="inp-jours-ouvres" class="form-input" value="21" readonly>
+          </div>
+          <div class="field-group">
+            <label><span class="badge-mini-red">Rouge</span> Jours posés (non travaillés)</label>
+            <input type="number" id="inp-jours-poses" class="form-input" value="3" onchange="manualDayInputSync()">
+          </div>
         </div>
-
-        <div class="calendar-grid" id="calendar-days">
-          <!-- Rempli en JavaScript -->
+        <div class="form-row-2">
+          <div class="field-group">
+            <label><span class="badge-mini-orange">Orange</span> Jours prévisionnels (déduits)</label>
+            <input type="number" id="inp-jours-previs" class="form-input" value="0" onchange="manualDayInputSync()">
+          </div>
+          <div class="field-group">
+            <label>Repas cantine consommés</label>
+            <input type="number" id="inp-cantine-count" class="form-input" value="2" min="0" oninput="calculateAll()">
+          </div>
         </div>
       </div>
 
       <div class="card">
-        <h2>Paramètres de rémunération</h2>
-        <div class="form-row">
-          <div class="form-group">
-            <label>Taux journalier (€)</label>
-            <input type="number" id="taux-jour" value="162.84" step="0.01">
+        <div class="card-title">💼 Paramètres Contrat</div>
+        <div class="form-row-2">
+          <div class="field-group">
+            <label>Taux journalier brut (€)</label>
+            <input type="number" id="cfg-taux-jour" class="form-input" value="162.84" step="0.01" oninput="calculateAll()">
           </div>
-          <div class="form-group">
-            <label>Charges sociales (%)</label>
-            <input type="number" id="taux-charges" value="23.0" step="0.1">
-          </div>
-          <div class="form-group">
-            <label>Prélèvement source (%)</label>
-            <input type="number" id="taux-impot" value="8.4" step="0.1">
+          <div class="field-group">
+            <label>Taux charges (Brut vers Net %)</label>
+            <input type="number" id="cfg-taux-charges" class="form-input" value="23.0" step="0.1" oninput="calculateAll()">
           </div>
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>Tarif cantine unitaire (€)</label>
-            <input type="number" id="prix-cantine" value="5.92" step="0.01">
+        <div class="form-row-2">
+          <div class="field-group">
+            <label>Taux Impôt prélèvement source (%)</label>
+            <input type="number" id="cfg-taux-impot" class="form-input" value="8.4" step="0.1" oninput="calculateAll()">
           </div>
-          <div class="form-group">
-            <label>Allocations / Aides (CAF) (€)</label>
-            <input type="number" id="aide-caf" value="165.00" step="0.01">
-          </div>
-          <div class="form-group">
-            <label>Extras / Dépenses exceptionnelles (€)</label>
-            <input type="number" id="depenses-extras" value="0.00" step="0.01">
+          <div class="field-group">
+            <label>Prix unitaire cantine (€)</label>
+            <input type="number" id="cfg-prix-cantine" class="form-input" value="5.92" step="0.01" oninput="calculateAll()">
           </div>
         </div>
       </div>
     </div>
 
-    <!-- COLONNE DROITE : DÉPENSES FIXES -->
+    <!-- Colonne Droite : Dépenses & Revenus Annexes (Avec cases à cocher) -->
     <div>
       <div class="card">
-        <h2>
-          <span>Dépenses Fixes Mensuelles</span>
-          <button class="btn-action" onclick="resetDefaultExpenses()">Réinitialiser</button>
-        </h2>
-
-        <div class="form-row" style="margin-bottom: 8px;">
-          <input type="text" id="new-dep-name" placeholder="Nouvelle charge (ex: Internet)">
-          <input type="number" id="new-dep-val" placeholder="Montant €" style="max-width: 110px;" step="0.01">
-          <button class="btn-action" onclick="addExpense()">Ajouter</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+          <div class="card-title" style="margin-bottom:0;">💳 Dépenses & Revenus Annexes</div>
+          <button class="btn-secondary" onclick="resetFixedExpenses()">Réinitialiser fixes</button>
         </div>
 
-        <div class="table-container">
-          <table id="table-fixes">
-            <!-- Rempli par JavaScript -->
-          </table>
+        <div class="form-row-2" style="margin-bottom: 18px;">
+          <div class="field-group">
+            <label>Allocations / Aides (CAF) (€)</label>
+            <input type="number" id="inp-aide-caf" class="form-input" value="0.00" step="0.01" oninput="calculateAll()">
+          </div>
+          <div class="field-group">
+            <label>Revenus supplémentaires / Extras (€)</label>
+            <input type="number" id="inp-revenus-plus" class="form-input" value="0.00" step="0.01" oninput="calculateAll()">
+          </div>
         </div>
 
-        <div style="margin-top: 16px; padding-top: 12px; border-top: 2px solid var(--border); display: flex; justify-content: space-between; font-weight: 700;">
-          <span>Total charges fixes :</span>
-          <span id="total-fixes-display">1 009,52 €</span>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="font-size:0.88rem; font-weight:700; color:var(--text-main);">Dépenses Fixes Mensuelles :</span>
+          <span style="font-size:0.75rem; color:var(--text-muted);">Cochez si déjà débité</span>
+        </div>
+
+        <div id="fixed-expenses-container">
+          <!-- Rempli par JavaScript -->
+        </div>
+
+        <!-- Ajout d'une charge -->
+        <div style="display:flex; gap:8px; margin-top:12px;">
+          <input type="text" id="new-fixe-name" class="form-input" placeholder="Ajouter une charge (ex: Garage)" style="font-size:0.85rem;">
+          <input type="number" id="new-fixe-val" class="form-input" placeholder="0.00" step="0.01" style="max-width:90px; font-size:0.85rem;">
+          <button class="btn-add" onclick="addNewFixedExpense()">+ Ajouter</button>
+        </div>
+
+        <!-- Récapitulatif débité / à débiter -->
+        <div class="fixed-summary-bar">
+          <div>Total charges : <strong id="sum-total-fixes">1 017,71 €</strong></div>
+          <div class="summary-debited">Débité : <strong id="sum-debited-fixes">0,00 €</strong></div>
+          <div class="summary-remaining">Reste à débiter : <strong id="sum-remaining-fixes">1 017,71 €</strong></div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- Nouveau Carré demandé : Dépenses non fixes à venir (dépenses exceptionnelles déduites) -->
+  <div class="card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+      <div>
+        <div class="card-title" style="margin-bottom:2px;">
+          <span>🛍️ Dépenses non fixes à venir (extras & achats du mois)</span>
+        </div>
+        <div style="font-size:0.82rem; color:var(--text-muted);">
+          Ces dépenses exceptionnelles viennent directement en déduction de votre <strong>Net final – charges fixes</strong>.
+        </div>
+      </div>
+      <button class="btn-secondary" onclick="clearAllExtras()">Tout vider</button>
+    </div>
+
+    <!-- Formulaire d'ajout -->
+    <div style="display:flex; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
+      <input type="text" id="extra-desc" class="form-input" placeholder="Description de la dépense (ex: Billets train Tanguy, Restaurant, Cadeau)" style="flex:1; min-width:240px;">
+      <input type="number" id="extra-amount" class="form-input" placeholder="Montant (€)" step="0.01" style="width:130px;">
+      <button class="btn-add" onclick="addExtraExpense()">+ Ajouter à la liste</button>
+    </div>
+
+    <table class="extras-table">
+      <thead>
+        <tr>
+          <th>Dépense à venir</th>
+          <th style="width: 140px; text-align: right;">Montant</th>
+          <th style="width: 50px; text-align: right;">Action</th>
+        </tr>
+      </thead>
+      <tbody id="extras-table-body">
+        <!-- Rempli par JavaScript -->
+      </tbody>
+    </table>
+
+    <div class="total-badge-box">
+      <div>Total des dépenses à venir déduites :</div>
+      <div style="color: #b91c1c; font-size:1.15rem;" id="total-extras-display">- 0,00 €</div>
     </div>
   </div>
 </div>
 
 <script>
-  const defaultExpenses = [
-    { label: "Loyer", val: 800.00 },
-    { label: "Pass Navigo", val: 90.80 },
-    { label: "Forfait Téléphone", val: 16.99 },
-    { label: "Assurance", val: 15.49 },
-    { label: "Mutuelle", val: 14.46 },
-    { label: "Boxe", val: 33.00 },
-    { label: "UGC Illimité", val: 19.95 },
-    { label: "Spotify", val: 12.14 },
-    { label: "Compte Jeune", val: 3.70 },
-    { label: "Cloud / Stockage", val: 2.99 }
+  // Mois français
+  const monthNames = [
+    "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
+    "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"
+  ];
+
+  // Jours fériés officiels fixes
+  function getFrenchHolidays(year) {
+    return {
+      [`${year}-01-01`]: "Jour de l'an",
+      [`${year}-05-01`]: "Fête du Travail",
+      [`${year}-05-08`]: "Victoire 1945",
+      [`${year}-07-14`]: "Fête Nationale",
+      [`${year}-08-15`]: "Assomption",
+      [`${year}-11-01`]: "Toussaint",
+      [`${year}-11-11`]: "Armistice 1918",
+      [`${year}-12-25`]: "Noël"
+    };
+  }
+
+  // Charges par défaut (conformes aux captures)
+  const defaultFixedExpenses = [
+    { name: "Loyer", val: 800.00, debited: false },
+    { name: "Pass Navigo", val: 90.80, debited: false },
+    { name: "Forfait Téléphone", val: 16.99, debited: false },
+    { name: "Assurance", val: 22.87, debited: false },
+    { name: "Mutuelle", val: 14.46, debited: false },
+    { name: "Boxe", val: 33.00, debited: false },
+    { name: "UGC Cinéma", val: 19.95, debited: false },
+    { name: "Spotify", val: 12.14, debited: false },
+    { name: "Compte Jeune", val: 3.70, debited: false },
+    { name: "Cloud", val: 2.99, debited: false },
+    { name: "Abonnement Train", val: 0.81, debited: false }
   ];
 
   let currentYear = 2026;
-  let currentMonth = 2; // Mars par défaut
+  let currentMonth = 10; // 10 = Novembre 2026 (pour calquer sur vos captures)
 
-  function getStorageKey(key) {
-    return `budget_${currentYear}_${currentMonth}_${key}`;
+  // Fonctions de stockage local
+  function getMonthKey(suffix) {
+    return `interim_${currentYear}_${currentMonth}_${suffix}`;
   }
 
-  function getMonthDaysData() {
-    const data = localStorage.getItem(getStorageKey('days'));
-    return data ? JSON.parse(data) : {};
+  function loadMonthDays() {
+    const raw = localStorage.getItem(getMonthKey('days'));
+    return raw ? JSON.parse(raw) : null;
   }
 
-  function saveMonthDaysData(data) {
-    localStorage.setItem(getStorageKey('days'), JSON.stringify(data));
+  function saveMonthDays(data) {
+    localStorage.setItem(getMonthKey('days'), JSON.stringify(data));
   }
 
-  function getExpenses() {
-    const saved = localStorage.getItem('budget_expenses_global');
-    return saved ? JSON.parse(saved) : defaultExpenses;
+  function loadFixedExpenses() {
+    const raw = localStorage.getItem(getMonthKey('fixes'));
+    return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(defaultFixedExpenses));
   }
 
-  function saveExpenses(exp) {
-    localStorage.setItem('budget_expenses_global', JSON.stringify(exp));
+  function saveFixedExpenses(data) {
+    localStorage.setItem(getMonthKey('fixes'), JSON.stringify(data));
   }
 
-  function changeMonth() {
-    currentMonth = parseInt(document.getElementById('month-select').value);
-    buildCalendar();
-    calculateAll();
+  function loadExtras() {
+    const raw = localStorage.getItem(getMonthKey('extras'));
+    return raw ? JSON.parse(raw) : [];
   }
 
-  function buildCalendar() {
-    const cal = document.getElementById('calendar-days');
+  function saveExtras(data) {
+    localStorage.setItem(getMonthKey('extras'), JSON.stringify(data));
+  }
+
+  // Navigation dans les mois
+  function changeMonthStep(delta) {
+    currentMonth += delta;
+    if (currentMonth < 0) {
+      currentMonth = 11;
+      currentYear--;
+    } else if (currentMonth > 11) {
+      currentMonth = 0;
+      currentYear++;
+    }
+    updateMonthDisplay();
+    initCalendarDataIfNeeded();
+    renderAll();
+  }
+
+  function updateMonthDisplay() {
+    const workedMonthName = monthNames[currentMonth];
+    const paidMonthIndex = (currentMonth + 1) % 12;
+    const paidYear = (currentMonth === 11) ? currentYear + 1 : currentYear;
+    const paidMonthName = monthNames[paidMonthIndex];
+
+    document.getElementById('current-month-display').textContent = `${workedMonthName} ${currentYear}`;
+    document.getElementById('hero-month-worked').textContent = `${workedMonthName} ${currentYear}`;
+    document.getElementById('hero-month-paid').textContent = `${paidMonthName} ${paidYear}`;
+    document.getElementById('cal-subtext-label').textContent = 
+      `Jours de ${workedMonthName.toLowerCase()} ${currentYear} → salaire perçu en ${paidMonthName.toLowerCase()} ${paidYear} • mois M-1`;
+  }
+
+  // Initialisation du calendrier
+  function initCalendarDataIfNeeded() {
+    let days = loadMonthDays();
+    if (!days) {
+      days = {};
+      const holidays = getFrenchHolidays(currentYear);
+      const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+
+      for (let d = 1; d <= totalDays; d++) {
+        const dt = new Date(currentYear, currentMonth, d);
+        const dayOfWeek = (dt.getDay() + 6) % 7; // 0 = Lun, 6 = Dim
+        const isWe = (dayOfWeek === 5 || dayOfWeek === 6);
+        const iso = `${currentYear}-${String(currentMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const holidayName = holidays[iso] || null;
+
+        if (isWe) {
+          days[d] = { state: 'weekend', holiday: holidayName };
+        } else if (holidayName) {
+          // Les jours fériés en semaine sont non travaillés par défaut
+          days[d] = { state: 'off', holiday: holidayName };
+        } else {
+          // Exemple pour novembre 2026 : placer 2 jours posés pour retrouver 18 jours travaillés
+          if (currentMonth === 10 && (d === 2 || d === 3)) {
+            days[d] = { state: 'off', holiday: null };
+          } else {
+            days[d] = { state: 'worked', holiday: null };
+          }
+        }
+      }
+      saveMonthDays(days);
+    }
+  }
+
+  function renderCalendar() {
+    const cal = document.getElementById('calendar-table');
     cal.innerHTML = '';
 
-    const headers = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
-    headers.forEach(h => {
-      const el = document.createElement('div');
-      el.className = 'cal-header';
-      el.textContent = h;
-      cal.appendChild(el);
+    const cols = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+    cols.forEach(c => {
+      const lbl = document.createElement('div');
+      lbl.className = 'cal-col-lbl';
+      lbl.textContent = c;
+      cal.appendChild(lbl);
     });
 
-    const daysData = getMonthDaysData();
-    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-    const firstDayIndex = (new Date(currentYear, currentMonth, 1).getDay() + 6) % 7; // Lundi = 0
+    const days = loadMonthDays();
+    const firstDayIndex = (new Date(currentYear, currentMonth, 1).getDay() + 6) % 7;
+    const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
 
-    // Jours vides début de mois
     for (let i = 0; i < firstDayIndex; i++) {
       const empty = document.createElement('div');
       cal.appendChild(empty);
     }
 
-    for (let d = 1; d <= daysInMonth; d++) {
-      const date = new Date(currentYear, currentMonth, d);
-      const dayOfWeek = (date.getDay() + 6) % 7;
-      const isWeekend = (dayOfWeek === 5 || dayOfWeek === 6);
-
+    for (let d = 1; d <= totalDays; d++) {
+      const item = days[d];
       const cell = document.createElement('div');
-      cell.className = 'cal-day';
-      if (isWeekend) cell.classList.add('weekend');
+      cell.className = 'day-cell';
 
-      // État du jour : 'worked' (vert), 'off' (rouge), 'previ' (orange)
-      let state = daysData[d]?.state;
-      if (!state) {
-        state = isWeekend ? 'weekend' : 'worked';
+      let statusClass = '';
+      let statusLabel = '';
+
+      if (item.state === 'weekend') {
+        cell.classList.add('is-weekend');
+      } else if (item.state === 'worked') {
+        statusClass = 'status-worked';
+        statusLabel = 'Travaillé';
+      } else if (item.state === 'off') {
+        statusClass = 'status-off';
+        statusLabel = 'Non travaillé';
+      } else if (item.state === 'previ') {
+        statusClass = 'status-previ';
+        statusLabel = 'Prévi (déduit)';
       }
-      if (state !== 'weekend') cell.classList.add(state);
 
-      const hasCantine = daysData[d]?.cantine || false;
+      if (statusClass) cell.classList.add(statusClass);
+      if (item.holiday) cell.classList.add('is-holiday');
 
       cell.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <span style="font-weight:700;">${d}</span>
-          <span style="font-size:0.7rem;">${state === 'off' ? 'POSÉ' : state === 'previ' ? 'PRÉVI' : ''}</span>
+        <div class="day-cell-top">
+          <span class="cell-num">${d}</span>
+          ${item.holiday ? `<span class="cell-tag">${item.holiday}</span>` : ''}
         </div>
-        ${!isWeekend ? `
-          <label class="cantine-check" onclick="event.stopPropagation()">
-            <input type="checkbox" ${hasCantine ? 'checked' : ''} onchange="toggleCantine(${d}, this.checked)"> Cantine
-          </label>
-        ` : ''}
+        <div class="cell-status-text">${statusLabel}</div>
       `;
 
-      if (!isWeekend) {
+      if (item.state !== 'weekend') {
         cell.onclick = () => cycleDayState(d);
       }
 
@@ -460,157 +965,268 @@
     }
   }
 
+  // Cycle d'état des jours : Travaillé (Vert) -> Posé (Rouge) -> Prévisionnel (Orange)
   function cycleDayState(day) {
-    const daysData = getMonthDaysData();
-    const currentState = daysData[day]?.state || 'worked';
-    let nextState = 'worked';
+    const days = loadMonthDays();
+    const cur = days[day].state;
+    let next = 'worked';
 
-    if (currentState === 'worked') nextState = 'off';
-    else if (currentState === 'off') nextState = 'previ';
-    else if (currentState === 'previ') nextState = 'worked';
+    if (cur === 'worked') next = 'off';
+    else if (cur === 'off') next = 'previ';
+    else if (cur === 'previ') next = 'worked';
 
-    if (!daysData[day]) daysData[day] = {};
-    daysData[day].state = nextState;
-    saveMonthDaysData(daysData);
-    buildCalendar();
+    days[day].state = next;
+    saveMonthDays(days);
+    renderCalendar();
     calculateAll();
   }
 
-  function toggleCantine(day, checked) {
-    const daysData = getMonthDaysData();
-    if (!daysData[day]) daysData[day] = {};
-    daysData[day].cantine = checked;
-    saveMonthDaysData(daysData);
+  function resetCurrentMonthCal() {
+    localStorage.removeItem(getMonthKey('days'));
+    initCalendarDataIfNeeded();
+    renderCalendar();
     calculateAll();
   }
 
-  function renderExpenses() {
-    const expenses = getExpenses();
-    const table = document.getElementById('table-fixes');
-    table.innerHTML = '';
-    let total = 0;
+  // Charges Fixes avec cases à cocher
+  function renderFixedExpenses() {
+    const list = loadFixedExpenses();
+    const container = document.getElementById('fixed-expenses-container');
+    container.innerHTML = '';
 
-    expenses.forEach((item, index) => {
-      total += item.val;
-      const tr = document.createElement('tr');
-      tr.innerHTML = `
-        <td>${item.label}</td>
-        <td>
-          <input type="number" step="0.01" value="${item.val.toFixed(2)}" 
-                 style="width: 85px; text-align: right; padding: 4px;"
-                 onchange="editExpense(${index}, this.value)"> €
-          <button class="btn-del" onclick="deleteExpense(${index})">×</button>
-        </td>
+    list.forEach((item, index) => {
+      const row = document.createElement('div');
+      row.className = 'expense-list-row';
+
+      row.innerHTML = `
+        <div class="expense-left-side">
+          <input type="checkbox" ${item.debited ? 'checked' : ''} onchange="toggleExpenseDebited(${index}, this.checked)">
+          <span class="expense-label-text ${item.debited ? 'checked-debited' : ''}">${item.name}</span>
+        </div>
+        <div class="expense-right-input">
+          <input type="number" step="0.01" value="${item.val.toFixed(2)}" onchange="updateFixedValue(${index}, this.value)"> €
+          <button class="btn-del" title="Supprimer" onclick="removeFixedExpense(${index})">✕</button>
+        </div>
       `;
-      table.appendChild(tr);
+      container.appendChild(row);
     });
-
-    document.getElementById('total-fixes-display').textContent = total.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-    return total;
   }
 
-  function editExpense(index, val) {
-    const exp = getExpenses();
-    exp[index].val = parseFloat(val) || 0;
-    saveExpenses(exp);
+  function toggleExpenseDebited(index, checked) {
+    const list = loadFixedExpenses();
+    list[index].debited = checked;
+    saveFixedExpenses(list);
+    renderFixedExpenses();
     calculateAll();
   }
 
-  function deleteExpense(index) {
-    const exp = getExpenses();
-    exp.splice(index, 1);
-    saveExpenses(exp);
+  function updateFixedValue(index, val) {
+    const list = loadFixedExpenses();
+    list[index].val = parseFloat(val) || 0;
+    saveFixedExpenses(list);
     calculateAll();
   }
 
-  function addExpense() {
-    const nameEl = document.getElementById('new-dep-name');
-    const valEl = document.getElementById('new-dep-val');
+  function removeFixedExpense(index) {
+    const list = loadFixedExpenses();
+    list.splice(index, 1);
+    saveFixedExpenses(list);
+    renderFixedExpenses();
+    calculateAll();
+  }
+
+  function addNewFixedExpense() {
+    const nameEl = document.getElementById('new-fixe-name');
+    const valEl = document.getElementById('new-fixe-val');
     const name = nameEl.value.trim();
     const val = parseFloat(valEl.value) || 0;
 
     if (name) {
-      const exp = getExpenses();
-      exp.push({ label: name, val: val });
-      saveExpenses(exp);
+      const list = loadFixedExpenses();
+      list.push({ name: name, val: val, debited: false });
+      saveFixedExpenses(list);
       nameEl.value = '';
       valEl.value = '';
+      renderFixedExpenses();
       calculateAll();
     }
   }
 
-  function resetDefaultExpenses() {
-    saveExpenses(defaultExpenses);
+  function resetFixedExpenses() {
+    saveFixedExpenses(defaultFixedExpenses);
+    renderFixedExpenses();
     calculateAll();
   }
 
+  // Dépenses Non Fixes à venir (extras)
+  function renderExtras() {
+    const extras = loadExtras();
+    const tbody = document.getElementById('extras-table-body');
+    tbody.innerHTML = '';
+
+    if (extras.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#94a3b8; padding:16px;">Aucune dépense exceptionnelle enregistrée ce mois-ci.</td></tr>`;
+      return;
+    }
+
+    extras.forEach((item, index) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td style="font-weight:600;">${item.desc}</td>
+        <td style="text-align:right; font-weight:700; color:#b91c1c;">${item.amount.toFixed(2)} €</td>
+        <td style="text-align:right;">
+          <button class="btn-del" onclick="removeExtraExpense(${index})">✕</button>
+        </td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function addExtraExpense() {
+    const descEl = document.getElementById('extra-desc');
+    const amtEl = document.getElementById('extra-amount');
+    const desc = descEl.value.trim();
+    const amt = parseFloat(amtEl.value) || 0;
+
+    if (desc && amt > 0) {
+      const extras = loadExtras();
+      extras.push({ desc: desc, amount: amt });
+      saveExtras(extras);
+      descEl.value = '';
+      amtEl.value = '';
+      renderExtras();
+      calculateAll();
+    }
+  }
+
+  function removeExtraExpense(index) {
+    const extras = loadExtras();
+    extras.splice(index, 1);
+    saveExtras(extras);
+    renderExtras();
+    calculateAll();
+  }
+
+  function clearAllExtras() {
+    saveExtras([]);
+    renderExtras();
+    calculateAll();
+  }
+
+  // Synchronisation si modification manuelle des champs
+  function manualDayInputSync() {
+    calculateAll();
+  }
+
+  // Moteur de Calculs
   function calculateAll() {
-    const daysData = getMonthDaysData();
-    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+    const days = loadMonthDays();
+    let ouvrableCount = 0;
+    let workedCount = 0;
+    let offCount = 0;
+    let previCount = 0;
 
-    let workedDays = 0;
-    let offDays = 0;
-    let previDays = 0;
-    let cantineCount = 0;
-
-    for (let d = 1; d <= daysInMonth; d++) {
-      const date = new Date(currentYear, currentMonth, d);
-      const isWeekend = (date.getDay() === 0 || date.getDay() === 6);
-
-      if (!isWeekend) {
-        const state = daysData[d]?.state || 'worked';
-        if (state === 'worked') workedDays++;
-        else if (state === 'off') offDays++;
-        else if (state === 'previ') previDays++;
-
-        if (daysData[d]?.cantine) cantineCount++;
+    if (days) {
+      for (const d in days) {
+        const item = days[d];
+        if (item.state !== 'weekend') {
+          ouvrableCount++;
+          if (item.state === 'worked') workedCount++;
+          else if (item.state === 'off') offCount++;
+          else if (item.state === 'previ') previCount++;
+        }
       }
     }
 
-    // Jours facturés réels = Travaillés + Prévisionnels
-    const billedDays = workedDays + previDays;
+    // Mise à jour des compteurs latéraux
+    document.getElementById('stat-ouvres').textContent = ouvrableCount;
+    document.getElementById('stat-travailles').textContent = workedCount;
+    document.getElementById('stat-poses').textContent = offCount;
+    document.getElementById('stat-previs').textContent = previCount;
 
-    document.getElementById('cal-count-summary').textContent = 
-      `${billedDays} payés (${workedDays} réels + ${previDays} prévis) | ${offDays} posés`;
+    // Mise à jour des inputs Jours du Mois
+    document.getElementById('inp-jours-ouvres').value = ouvrableCount;
+    document.getElementById('inp-jours-poses').value = offCount;
+    document.getElementById('inp-jours-previs').value = previCount;
 
-    // Paramètres
-    const tauxJour = parseFloat(document.getElementById('taux-jour').value) || 0;
-    const chargesRate = (parseFloat(document.getElementById('taux-charges').value) || 0) / 100;
-    const impotRate = (parseFloat(document.getElementById('taux-impot').value) || 0) / 100;
-    const prixCantine = parseFloat(document.getElementById('prix-cantine').value) || 0;
+    // Paramètres financiers
+    const tauxJour = parseFloat(document.getElementById('cfg-taux-jour').value) || 0;
+    const tauxCharges = (parseFloat(document.getElementById('cfg-taux-charges').value) || 0) / 100;
+    const tauxImpot = (parseFloat(document.getElementById('cfg-taux-impot').value) || 0) / 100;
+    const prixCantine = parseFloat(document.getElementById('cfg-prix-cantine').value) || 0;
 
-    const caf = parseFloat(document.getElementById('aide-caf').value) || 0;
-    const extras = parseFloat(document.getElementById('depenses-extras').value) || 0;
+    // Nombre de cantines entré librement
+    const nbCantines = parseFloat(document.getElementById('inp-cantine-count').value) || 0;
+    const costCantine = nbCantines * prixCantine;
 
-    // Calculs
-    const brut = billedDays * tauxJour;
-    const net = brut * (1 - chargesRate);
-    const impot = net * impotRate;
-    const cantineCost = cantineCount * prixCantine;
-    const netFinal = net - impot - cantineCost;
+    // Jours payés = Jours travaillés (les jours prévis en orange sont bien déduits)
+    const joursPayes = workedCount;
 
-    const totalFixes = renderExpenses();
-    const reste = (netFinal + caf) - (totalFixes + extras);
+    // Calculs de rémunération
+    const brut = joursPayes * tauxJour;
+    const cotisations = brut * tauxCharges;
+    const netAvantImpot = brut - cotisations;
+    const impotSource = netAvantImpot * tauxImpot;
+    const netEnPoche = netAvantImpot - impotSource - costCantine;
 
-    // Affichage
-    document.getElementById('res-jours').textContent = billedDays + ' j';
-    document.getElementById('res-brut').textContent = brut.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-    document.getElementById('res-net').textContent = net.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-    document.getElementById('res-impot').textContent = impot.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-    document.getElementById('res-final').textContent = netFinal.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    // Dépenses fixes et débitées
+    const fixedList = loadFixedExpenses();
+    let totalFixes = 0;
+    let debitedFixes = 0;
+    fixedList.forEach(f => {
+      totalFixes += f.val;
+      if (f.debited) debitedFixes += f.val;
+    });
+    const remainingFixes = totalFixes - debitedFixes;
 
-    const resteEl = document.getElementById('res-reste');
-    resteEl.textContent = reste.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
-    resteEl.style.color = reste >= 0 ? '#6ee7b7' : '#fca5a5';
+    // Aides et Extras entrants
+    const caf = parseFloat(document.getElementById('inp-aide-caf').value) || 0;
+    const plusRevenus = parseFloat(document.getElementById('inp-revenus-plus').value) || 0;
+
+    // Dépenses non fixes à venir
+    const extrasList = loadExtras();
+    let totalExtras = 0;
+    extrasList.forEach(e => totalExtras += e.amount);
+
+    // Calculs finaux
+    const netMoinsFixes = netEnPoche - totalFixes;
+    const resteAVivreFinal = (netEnPoche + caf + plusRevenus) - totalFixes - totalExtras;
+
+    // Formatage d'affichage
+    const formatEUR = (num) => num.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+
+    // Mise à jour du Hero Banner
+    document.getElementById('res-nb-jours').textContent = `${joursPayes} j`;
+    document.getElementById('res-net-poche').textContent = formatEUR(netEnPoche);
+    document.getElementById('res-net-apres-fixes').textContent = formatEUR(netMoinsFixes);
+    document.getElementById('res-sub-charges').textContent = `Charges fixes : ${formatEUR(totalFixes)}`;
+
+    document.getElementById('res-brut-est').textContent = formatEUR(brut);
+    document.getElementById('res-net-avant-impot').textContent = formatEUR(netAvantImpot);
+    document.getElementById('res-reste-a-vivre').textContent = formatEUR(resteAVivreFinal);
+
+    // Récapitulatif charges fixes
+    document.getElementById('sum-total-fixes').textContent = formatEUR(totalFixes);
+    document.getElementById('sum-debited-fixes').textContent = formatEUR(debitedFixes);
+    document.getElementById('sum-remaining-fixes').textContent = formatEUR(remainingFixes);
+
+    // Dépenses à venir
+    document.getElementById('total-extras-display').textContent = `- ${formatEUR(totalExtras)}`;
   }
 
-  // Initialisation
-  window.addEventListener('DOMContentLoaded', () => {
-    buildCalendar();
+  function renderAll() {
+    renderCalendar();
+    renderFixedExpenses();
+    renderExtras();
     calculateAll();
-    document.querySelectorAll('input').forEach(inp => inp.addEventListener('input', calculateAll));
+  }
+
+  // Démarrage automatique
+  window.addEventListener('DOMContentLoaded', () => {
+    updateMonthDisplay();
+    initCalendarDataIfNeeded();
+    renderAll();
   });
 </script>
-
 </body>
 </html>
